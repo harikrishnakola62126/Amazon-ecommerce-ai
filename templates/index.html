@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Academic E-Commerce & AI Project</title>
+    <!-- Load Tailwind CSS for modern, responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      /* Custom styles for a better look */
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap");
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f7f7f7;
+      }
+      .product-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+        cursor: pointer;
+      }
+      .product-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      }
+      /* Style for the chat modal and button */
+      #chat-button {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 50;
+      }
+      .chat-message {
+        max-width: 80%;
+        padding: 8px 12px;
+        border-radius: 12px;
+        margin-bottom: 8px;
+        line-height: 1.4;
+      }
+      .user-message {
+        background-color: #3b82f6; /* blue-500 */
+        color: white;
+        align-self: flex-end;
+        border-bottom-right-radius: 4px;
+      }
+      .ai-message {
+        background-color: #e5e7eb; /* gray-200 */
+        color: #1f2937; /* gray-800 */
+        align-self: flex-start;
+        border-bottom-left-radius: 4px;
+      }
+      .filtered-product-id {
+        color: #3b82f6;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen">
+    <!-- Header Navigation -->
+    <header class="bg-indigo-600 shadow-lg sticky top-0 z-10">
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center"
+      >
+        <h1 class="text-2xl font-bold text-white tracking-wider">
+          Amazon AI Demo (Academic Project)
+        </h1>
+        <nav class="space-x-4">
+          <a
+            href="#"
+            class="text-white hover:text-indigo-200 transition duration-150"
+            >Home</a
+          >
+          <a
+            href="#"
+            class="text-white hover:text-indigo-200 transition duration-150"
+            >Account</a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+      <!-- Main Content Area -->
+      <h2 class="text-3xl font-extrabold text-gray-900 mb-8">
+        Featured Products (Sentiment Analysis Live)
+      </h2>
+
+      <!-- Product Grid (This is where the JS will inject product cards) -->
+      <div
+        id="product-grid"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+      >
+        <!-- Loading message or cards will appear here -->
+        <p class="text-gray-500 col-span-full" id="loading-message">
+          Loading products and insights...
+        </p>
+      </div>
+
+      <!-- Product Detail Modal (Hidden by default) -->
+      <div
+        id="product-modal"
+        class="hidden fixed inset-0 bg-gray-900 bg-opacity-75 z-50 overflow-y-auto"
+      >
+        <div class="flex items-center justify-center min-h-screen p-4">
+          <div
+            class="bg-white rounded-xl shadow-2xl w-full max-w-4xl p-6 relative"
+          >
+            <!-- Close Button -->
+            <button
+              onclick="closeModal()"
+              class="absolute top-4 right-4 text-gray-500 hover:text-gray-900 text-3xl font-semibold"
+            >
+              &times;
+            </button>
+
+            <!-- Modal Header/Details -->
+            <div id="modal-content">
+              <!-- Content will be injected by JavaScript -->
+            </div>
+
+            <!-- AI Recommendations Section -->
+            <div class="mt-8 pt-4 border-t border-gray-200">
+              <h3
+                class="text-xl font-bold text-indigo-600 mb-4 flex items-center"
+              >
+                AI-Driven Recommendations
+                <svg
+                  class="w-5 h-5 ml-2 text-indigo-500"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 19V6l12-3v14M9 19C7.895 19 7 18.105 7 17s.895-2 2-2 2 .895 2 2-.895 2-2 2zM9 15c-1.105 0-2 .895-2 2s.895 2 2 2 2-.895 2-2-.895-2-2-2zM21 5c-1.105 0-2 .895-2 2s.895 2 2 2 2-.895 2-2-.895-2-2-2zm0 10c-1.105 0-2 .895-2 2s.895 2 2 2 2-.895 2-2-.895-2-2-2zM21 9V5"
+                  ></path>
+                </svg>
+              </h3>
+              <div
+                id="recommendation-list"
+                class="grid grid-cols-2 md:grid-cols-4 gap-4"
+              >
+                <!-- Recommendations will be injected here -->
+                <p id="reco-loading" class="col-span-4 text-gray-500">
+                  Calculating similar products...
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Floating Chat Button -->
+    <button
+      id="chat-button"
+      onclick="toggleChatModal()"
+      class="bg-indigo-600 text-white p-4 rounded-full shadow-lg hover:bg-indigo-700 transition duration-300 transform hover:scale-105"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="h-6 w-6"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M8 10h.01M12 10h.01M16 10h.01M3 21h18a2 2 0 002-2V5a2 2 0 00-2-2H3a2 2 0 00-2 2v14a2 2 0 002 2z"
+        />
+      </svg>
+    </button>
+
+    <!-- Chat Modal (Hidden by default) -->
+    <div
+      id="chat-modal"
+      class="hidden fixed bottom-20 right-20 w-80 h-96 bg-white rounded-lg shadow-2xl flex flex-col z-50"
+    >
+      <!-- Chat Header -->
+      <div
+        class="p-3 bg-indigo-600 text-white rounded-t-lg flex justify-between items-center"
+      >
+        <span class="font-semibold">AI Assistant</span>
+        <button
+          onclick="toggleChatModal()"
+          class="text-white hover:text-indigo-200 text-lg leading-none"
+        >
+          &times;
+        </button>
+      </div>
+
+      <!-- Chat Messages Container -->
+      <div
+        id="chat-messages"
+        class="flex-grow p-3 overflow-y-auto flex flex-col space-y-2"
+      >
+        <!-- Initial AI Greeting -->
+        <div class="ai-message chat-message">
+          Hello! I'm your AI product assistant. How can I help you today? Try
+          asking to see **cheap items** or **electronics**!
+        </div>
+      </div>
+
+      <!-- Chat Input -->
+      <div class="p-3 border-t border-gray-200">
+        <input
+          type="text"
+          id="chat-input"
+          placeholder="Ask about products..."
+          class="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          onkeypress="if(event.key === 'Enter') sendMessage()"
+        />
+      </div>
+    </div>
+
+    <script>
+      // --- Global State Management ---
+      let currentModalProductId = null;
+      let allProducts = []; // Store the full product list globally
+      let originalGridHTML = ""; // To store the original state of the grid
+
+      // --- Utility Functions ---
+
+      /**
+       * Simple utility to fetch data from our Flask API.
+       * @param {string} endpoint - The API path (e.g., '/api/products').
+       * @param {Object} [data=null] - Optional data payload for POST requests.
+       * @returns {Promise<any>} The parsed JSON data.
+       */
+      async function fetchAPI(endpoint, data = null) {
+        try {
+          const absoluteUrl = window.location.origin + endpoint;
+          const options = {
+            method: data ? "POST" : "GET",
+            headers: { "Content-Type": "application/json" },
+            body: data ? JSON.stringify(data) : null,
+          };
+          const response = await fetch(absoluteUrl, options);
+          if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+          }
+          return await response.json();
+        } catch (error) {
+          console.error("API Fetch Error:", error);
+          return null;
+        }
+      }
+
+      // --- Chatbot Functions ---
+
+      /** Toggles the visibility of the chat modal. */
+      function toggleChatModal() {
+        document.getElementById("chat-modal").classList.toggle("hidden");
+        if (
+          !document.getElementById("chat-modal").classList.contains("hidden")
+        ) {
+          document.getElementById("chat-input").focus();
+        }
+      }
+
+      /** Sends a message to the AI and processes the response. */
+      async function sendMessage() {
+        const inputElement = document.getElementById("chat-input");
+        const query = inputElement.value.trim();
+        if (!query) return;
+
+        // 1. Display User Message
+        addMessageToChat(query, "user");
+        inputElement.value = ""; // Clear input
+
+        // 2. Display Loading Message
+        const loadingId = addMessageToChat("...", "ai", true);
+
+        // 3. Call Backend API
+        const response = await fetchAPI("/api/chat", { query: query });
+
+        // 4. Remove Loading Message
+        document.getElementById(loadingId).remove();
+
+        if (response) {
+          if (response.response_type === "filter") {
+            // Chatbot returned product IDs to filter the grid
+            addMessageToChat(response.message, "ai");
+            filterProductGrid(response.product_ids);
+          } else {
+            // Chatbot returned a simple text response
+            addMessageToChat(response.message, "ai");
+          }
+        } else {
+          addMessageToChat(
+            "Sorry, I can't connect to the AI service right now.",
+            "ai"
+          );
+        }
+      }
+
+      /**
+       * Adds a message bubble to the chat window.
+       * @param {string} text - The message content.
+       * @param {string} sender - 'user' or 'ai'.
+       * @param {boolean} [isLoading=false] - If true, displays a loading indicator.
+       * @returns {string} The ID of the message element.
+       */
+      function addMessageToChat(text, sender, isLoading = false) {
+        const messagesContainer = document.getElementById("chat-messages");
+        const messageDiv = document.createElement("div");
+        const messageId = "msg-" + Date.now();
+        messageDiv.id = messageId;
+
+        messageDiv.classList.add(
+          "chat-message",
+          sender === "user" ? "user-message" : "ai-message"
+        );
+
+        if (isLoading) {
+          messageDiv.innerHTML = `<svg class="animate-spin h-4 w-4 text-gray-800 inline mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
+        } else if (sender === "ai" && text.includes("product IDs")) {
+          // Enhance filter message with a link to reset the view
+          const resetLink = `<br><span class="text-xs text-indigo-500 cursor-pointer hover:underline" onclick="resetProductGrid()">Click here to reset the view.</span>`;
+          messageDiv.innerHTML = text + resetLink;
+        } else {
+          messageDiv.textContent = text;
+        }
+
+        messagesContainer.appendChild(messageDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight; // Auto-scroll to bottom
+
+        return messageId;
+      }
+
+      /** Filters the main product grid to show only products matching the IDs. */
+      function filterProductGrid(productIds) {
+        const grid = document.getElementById("product-grid");
+
+        // If the original HTML hasn't been saved yet, save it now
+        if (!originalGridHTML) {
+          originalGridHTML = grid.innerHTML;
+        }
+
+        const filteredProducts = allProducts.filter((p) =>
+          productIds.includes(p.id)
+        );
+
+        grid.innerHTML = ""; // Clear current grid
+        if (filteredProducts.length > 0) {
+          filteredProducts.forEach((product) => {
+            grid.innerHTML += createProductCardHTML(product);
+          });
+        } else {
+          grid.innerHTML =
+            '<p class="text-gray-500 col-span-full">No products matched the filter criteria.</p>';
+        }
+      }
+
+      /** Resets the product grid back to its original state. */
+      function resetProductGrid() {
+        const grid = document.getElementById("product-grid");
+        if (originalGridHTML) {
+          grid.innerHTML = "";
+          allProducts.forEach((product) => {
+            grid.innerHTML += createProductCardHTML(product);
+          });
+        }
+        addMessageToChat("View reset! I'm showing all products again.", "ai");
+      }
+
+      // --- Core Rendering Functions ---
+
+      /**
+       * Renders the card for a single product.
+       * @param {Object} product - Product data including sentiment_insight and image_url.
+       * @returns {string} HTML string for the product card.
+       */
+      function createProductCardHTML(product) {
+        let sentimentColor = "bg-gray-400";
+        if (product.sentiment_insight === "Positive") {
+          sentimentColor = "bg-green-500";
+        } else if (product.sentiment_insight === "Negative") {
+          sentimentColor = "bg-red-500";
+        } else if (product.sentiment_insight === "Neutral") {
+          sentimentColor = "bg-yellow-500";
+        }
+
+        const imgUrl = product.image_url;
+        const fallbackText = product.name.split(" ").slice(0, 2).join("+");
+
+        return `
+                <div class="product-card bg-white rounded-lg shadow-md overflow-hidden" onclick="openModal(${
+                  product.id
+                })">
+                    <img src="${imgUrl}" alt="${
+          product.name
+        }" class="w-full h-56 object-cover object-center" 
+                        onerror="this.onerror=null;this.src='https://placehold.co/400x300/e0e0e0/333333?text=Image+for+${fallbackText}';" />
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold text-gray-800 truncate">${
+                          product.name
+                        }</h3>
+                        <p class="text-sm text-gray-500 mb-2">${
+                          product.category
+                        }</p>
+                        <p class="text-2xl font-bold text-gray-900 mb-4">$${product.price.toFixed(
+                          2
+                        )}</p>
+                        
+                        <!-- AI Insight Badge -->
+                        <div class="flex items-center">
+                            <span class="text-xs font-semibold px-3 py-1 rounded-full text-white ${sentimentColor}">
+                                AI Review Insight: ${product.sentiment_insight}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `;
+      }
+
+      /**
+       * Renders the small card for a recommended product.
+       * @param {Object} product - Recommended product data.
+       * @returns {string} HTML string.
+       */
+      function createRecommendationCard(product) {
+        const imgUrl = product.image_url;
+        const fallbackText = product.name.split(" ").slice(0, 2).join("+");
+
+        return `
+                <div class="bg-gray-50 rounded-lg p-3 text-center shadow-sm hover:shadow-md transition duration-200" onclick="openModal(${
+                  product.id
+                });">
+                    <img src="${imgUrl}" alt="${
+          product.name
+        }" class="w-full h-16 object-cover object-center mb-2 rounded" 
+                         onerror="this.onerror=null;this.src='https://placehold.co/200x150/f0f0f0/333333?text=${fallbackText}';" />
+                    <p class="text-sm font-medium truncate">${product.name}</p>
+                    <p class="text-xs text-indigo-600 font-bold">$${product.price.toFixed(
+                      2
+                    )}</p>
+                </div>
+            `;
+      }
+
+      // --- Main Logic Functions ---
+
+      /**
+       * Fetches all products and initializes the main grid display.
+       */
+      async function initializeProductGrid() {
+        allProducts = await fetchAPI("/api/products");
+        const grid = document.getElementById("product-grid");
+
+        grid.innerHTML = ""; // Clear loading state
+
+        if (allProducts && allProducts.length > 0) {
+          allProducts.forEach((product) => {
+            grid.innerHTML += createProductCardHTML(product);
+          });
+          // Store initial state
+          originalGridHTML = grid.innerHTML;
+        } else {
+          grid.innerHTML =
+            '<p class="text-red-600 col-span-full">Could not load products. Check the Flask server terminal for errors.</p>';
+        }
+      }
+
+      /**
+       * Shows the product detail modal and triggers the recommendation fetch.
+       * @param {number} productId - The ID of the product clicked.
+       */
+      async function openModal(productId) {
+        currentModalProductId = productId;
+        const productModal = document.getElementById("product-modal");
+        const modalContent = document.getElementById("modal-content");
+        const recoList = document.getElementById("recommendation-list");
+        const recoLoading = document.getElementById("reco-loading");
+
+        // Find the selected product data from the globally stored list
+        const selectedProduct = allProducts.find((p) => p.id === productId);
+
+        if (!selectedProduct) {
+          console.error(`Product with ID ${productId} not found.`);
+          return;
+        }
+
+        // 2. Build the main modal content
+        const imgUrl = selectedProduct.image_url;
+        const fallbackText = selectedProduct.name
+          .split(" ")
+          .slice(0, 2)
+          .join("+");
+
+        modalContent.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <img src="${imgUrl}" alt="${
+          selectedProduct.name
+        }" class="w-full h-auto rounded-lg shadow-md" 
+                             onerror="this.onerror=null;this.src='https://placehold.co/600x400/e0e0e0/333333?text=Product+Image+for+${fallbackText}';" />
+                    </div>
+                    <div>
+                        <h2 class="text-4xl font-bold text-gray-900 mb-2">${
+                          selectedProduct.name
+                        }</h2>
+                        <p class="text-lg text-gray-600 mb-4">${
+                          selectedProduct.category
+                        }</p>
+                        <p class="text-3xl font-extrabold text-indigo-600 mb-6">$${selectedProduct.price.toFixed(
+                          2
+                        )}</p>
+                        
+                        <h4 class="text-lg font-semibold mb-2">Description</h4>
+                        <p class="text-gray-700 leading-relaxed mb-6">${
+                          selectedProduct.description
+                        }</p>
+                        
+                        <!-- AI Sentiment Badge -->
+                        <div class="mb-4">
+                            <span class="text-base font-semibold px-4 py-2 rounded-lg text-white ${
+                              selectedProduct.sentiment_insight === "Positive"
+                                ? "bg-green-600"
+                                : selectedProduct.sentiment_insight ===
+                                  "Negative"
+                                ? "bg-red-600"
+                                : "bg-yellow-600"
+                            }">
+                                LIVE AI Sentiment: ${
+                                  selectedProduct.sentiment_insight
+                                }
+                            </span>
+                        </div>
+                        
+                        <button class="w-full bg-indigo-600 text-white font-semibold py-3 rounded-lg hover:bg-indigo-700 transition duration-200">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+            `;
+
+        // 3. Show the modal
+        productModal.classList.remove("hidden");
+        recoList.innerHTML = "";
+        recoLoading.classList.remove("hidden"); // Show loading message before fetch
+
+        // 4. Fetch Recommendations asynchronously
+        const recommendations = await fetchAPI(
+          `/api/recommendations/${productId}`
+        );
+        recoLoading.classList.add("hidden"); // Hide loading message after fetch
+
+        if (recommendations && recommendations.length > 0) {
+          recoList.innerHTML = ""; // Clear the loading message
+          recommendations.forEach((product) => {
+            recoList.innerHTML += createRecommendationCard(product);
+          });
+        } else {
+          recoList.innerHTML =
+            '<p class="col-span-4 text-gray-500">No specific recommendations found (or model is offline).</p>';
+        }
+      }
+
+      /**
+       * Hides the product detail modal.
+       */
+      function closeModal() {
+        document.getElementById("product-modal").classList.add("hidden");
+      }
+
+      // --- Initialize on Page Load ---
+      window.onload = initializeProductGrid;
+    </script>
+  </body>
+</html>

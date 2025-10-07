@@ -1,0 +1,22 @@
+Virtual Environment
+venv/
+env/
+.env
+
+Python specific files
+pycache/
+*.pyc
+*.pyo
+
+Machine Learning and Data Files
+IMPORTANT: Do not commit large or sensitive data files
+*.pkl
+*.csv
+*.json # Only if the product data is generated/large, otherwise keep product_data.json
+
+Logs and Debug
+*.log
+
+Operating System Files
+.DS_Store
+Thumbs.db

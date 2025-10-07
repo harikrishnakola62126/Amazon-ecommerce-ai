@@ -1,0 +1,123 @@
+[
+    {
+        "id": 1,
+        "name": "Astral Projector Lamp",
+        "description": "Casts a realistic, slow-moving nebula effect onto your ceiling, perfect for relaxation and deep sleep.",
+        "price": 49.99,
+        "category": "Home Decor",
+        "reviews": ["Absolutely stunning! Transforms the room completely.", "Great ambiance, but the motor is a little loud."],
+        "tags": ["lighting", "galaxy", "sleep"],
+        "image_file": "projector.jpg"
+    },
+    {
+        "id": 2,
+        "name": "Titanium Multi-Tool Card",
+        "description": "A credit card-sized survival tool with 15 functions, including a bottle opener, wrench, and screwdriver.",
+        "price": 19.50,
+        "category": "Gadgets",
+        "reviews": ["Super useful, I keep it in my wallet always. High quality metal.", "A bit thick, but worth it for the utility."],
+        "tags": ["survival", "portable", "gear"],
+        "image_file": "multitool.jpg"
+    },
+    {
+        "id": 3,
+        "name": "Ergonomic Mechanical Keyboard",
+        "description": "Split ergonomic design with tactile keys for maximum typing comfort and speed. USB-C compatible.",
+        "price": 129.99,
+        "category": "Electronics",
+        "reviews": ["Expensive but my wrists thank me! Best keyboard for coding.", "The learning curve for split keys is steep."],
+        "tags": ["tech", "work", "pc"],
+        "image_file": "keyboard.jpg"
+    },
+    {
+        "id": 4,
+        "name": "Bamboo Matcha Whisk Set",
+        "description": "Authentic 100-prong bamboo whisk and scoop for perfect, frothy matcha preparation.",
+        "price": 25.99,
+        "category": "Kitchenware",
+        "reviews": ["Makes a perfect bowl of matcha every time. Highly recommended for tea lovers.", "Washing the whisk is slightly tedious."],
+        "tags": ["tea", "cooking", "green"],
+        "image_file": "matcha.jpg"
+    },
+    {
+        "id": 5,
+        "name": "Wireless Noise-Canceling Headphones",
+        "description": "Industry-leading noise cancellation and 30-hour battery life. Deep bass and crystal-clear highs.",
+        "price": 299.00,
+        "category": "Electronics",
+        "reviews": ["The sound quality is unmatched. I can't hear my boss anymore, which is great!", "Pricey, but worth every penny for travel."],
+        "tags": ["audio", "travel", "music"],
+        "image_file": "headphones.jpg"
+    },
+    {
+        "id": 6,
+        "name": "Hydro-Flask Water Bottle (1L)",
+        "description": "Double-walled vacuum insulation keeps liquids cold for 24 hours and hot for 12. Durable powder coat finish.",
+        "price": 35.00,
+        "category": "Sports & Outdoors",
+        "reviews": ["Best water bottle I've ever owned. Doesn't leak and is super rugged.", "The wide mouth is a little awkward to drink from."],
+        "tags": ["hydration", "fitness", "camping"],
+        "image_file": "bottle.jpg"
+    },
+    {
+        "id": 7,
+        "name": "Portable Espresso Maker",
+        "description": "Compact manual espresso maker, perfect for camping, hiking, or the office. Requires no electricity.",
+        "price": 75.99,
+        "category": "Kitchenware",
+        "reviews": ["Pulls a surprisingly good shot! Great for travel.", "A bit messy to clean, but the coffee is excellent."],
+        "tags": ["coffee", "travel", "gear"],
+        "image_file": "espresso.jpg"
+    },
+    {
+        "id": 8,
+        "name": "High-Density Yoga Mat",
+        "description": "6mm thick, non-slip, eco-friendly TPE foam. Provides excellent cushioning and stability.",
+        "price": 45.00,
+        "category": "Fitness",
+        "reviews": ["Fantastic grip, even during hot yoga. Very comfortable.", "It smells faintly of rubber, but that fades quickly."],
+        "tags": ["yoga", "exercise", "health"],
+        "image_file": "yoga.jpg"
+    },
+    {
+        "id": 9,
+        "name": "4K Ultra HD Streaming Stick",
+        "description": "Plugs into any HDMI port for access to all major streaming services in stunning 4K resolution.",
+        "price": 49.99,
+        "category": "Electronics",
+        "reviews": ["Works perfectly, super fast interface. A cheap way to upgrade my TV.", "Remote buttons are a little small for my fingers."],
+        "tags": ["tv", "media", "smart"],
+        "image_file": "streamer.jpg"
+    },
+    {
+        "id": 10,
+        "name": "Solar-Powered String Lights",
+        "description": "30 feet of warm white LED lights powered entirely by a small solar panel. Ideal for patio or garden.",
+        "price": 29.99,
+        "category": "Home Decor",
+        "reviews": ["Beautiful addition to my patio. They stay lit all night.", "The solar panel needs direct sun to charge properly."],
+        "tags": ["outdoor", "lighting", "garden"],
+        "image_file": "lights.jpg"
+    },
+    {
+        "id": 11,
+        "name": "Advanced Art Sketchbook",
+        "description": "100 sheets of heavy-weight, acid-free paper, perfect for pencil, charcoal, and ink drawing.",
+        "price": 15.75,
+        "category": "Hobbies",
+        "reviews": ["The paper handles ink washes like a dream. High quality book.", "The binding is stiff at first, but loosens up."],
+        "tags": ["art", "drawing", "paper"],
+        "image_file": "sketchbook.jpg"
+    },
+    {
+        "id": 12,
+        "name": "Smart Dog Treat Dispenser",
+        "description": "WiFi-enabled pet feeder that allows you to dispense treats and talk to your dog remotely via an app.",
+        "price": 199.99,
+        "category": "Pet Tech",
+        "reviews": ["This is amazing! I can check on my dog during work and give him treats.", "Setup was a little tricky, but the device works well."],
+        "tags": ["pets", "smart home", "camera"],
+        "image_file": "pet_feeder.jpg"
+    }
+    
+]
